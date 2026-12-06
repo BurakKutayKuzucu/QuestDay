@@ -1,0 +1,2313 @@
+<Window x:Class="QuestDay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuestDay"
+        Icon="pack://application:,,,/Assets/questday_logo.png"
+        Width="940" Height="640"
+        MinWidth="360" MinHeight="450"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResizeWithGrip"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        KeyDown="Window_KeyDown">
+
+    <Grid x:Name="OuterGrid" Margin="6">
+        <!-- Main Clean Card Container -->
+        <Border x:Name="RootCard"
+                CornerRadius="16"
+                BorderBrush="{DynamicResource BorderBrushMain}"
+                BorderThickness="1"
+                ClipToBounds="True">
+            <Border.Background>
+                <SolidColorBrush x:Name="RootBackgroundBrush" Color="#1E1F22" Opacity="1.0" />
+            </Border.Background>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /> <!-- Top Header -->
+                    <RowDefinition Height="Auto" /> <!-- Top Navigation Tabs Bar -->
+                    <RowDefinition Height="Auto" /> <!-- Minimal RPG Progress Strip -->
+                    <RowDefinition Height="*" />    <!-- Main View (Calendar OR Roadmap Tab) -->
+                </Grid.RowDefinitions>
+
+                <!-- ================= ROW 0: DRAGGABLE TOP BAR ================= -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource HeaderBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,9"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Brand (Profile Trigger) & Calm Level / Streak Pills -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="ProfileTriggerButton"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Padding="6,3"
+                                    Margin="-4,0,0,0"
+                                    ToolTip="Profil, İstatistikler, Aktivite Matrisi ve Yedek Yönetimi"
+                                    Click="OpenProfile_Click">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="26" Height="26" CornerRadius="13" ClipToBounds="True"
+                                            Background="{DynamicResource SubtleSurfaceBrush}"
+                                            Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Image x:Name="HeaderAvatarImage"
+                                               Source="pack://application:,,,/Assets/questday_logo.png"
+                                               Width="26" Height="26" Stretch="UniformToFill"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+
+                                    <TextBlock x:Name="HeaderBrandNameText" Text="QuestDay" FontSize="14.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+
+                                    <Border Background="{DynamicResource AccentSoftBgBrush}"
+                                            BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="10" Padding="9,2.5" Margin="9,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock x:Name="LevelBadgeText" Text="Lv. 1 · Çaylak"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}" />
+                                    </Border>
+                                </StackPanel>
+                            </Button>
+
+                            <Border x:Name="StreakPill"
+                                    Background="{DynamicResource StreakSoftBgBrush}"
+                                    BorderBrush="{DynamicResource StreakSoftBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10" Padding="8,2.5" Margin="4,0,0,0"
+                                    VerticalAlignment="Center"
+                                    ToolTip="Üst üste puan kazandığın gün sayısı">
+                                <TextBlock x:Name="StreakText" Text="0 gün seri"
+                                           FontSize="11" FontWeight="Medium"
+                                           Foreground="{DynamicResource StreakTextBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <Border Grid.Column="1" Background="Transparent" />
+
+                        <!-- Right Window Controls -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="PinModeButton"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Content="Masaüstü"
+                                    ToolTip="Pencere modu (Masaüstüne Sabit / Her Zaman Üstte / Normal)"
+                                    Click="PinModeButton_Click"
+                                    Margin="0,0,2,0" />
+
+                            <Button x:Name="CompactToggleButton"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Content="Kompakt"
+                                    ToolTip="Kompakt widget / Takvim görünümü arasında geç"
+                                    Click="CompactToggleButton_Click"
+                                    Margin="0,0,2,0" />
+
+                            <Button x:Name="ThemeToggleButton"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Content="☀"
+                                    FontSize="13.5"
+                                    ToolTip="Tema değiştir (Discord Grisi / Yumuşak Açık)"
+                                    Click="ThemeToggleButton_Click"
+                                    Margin="0,0,2,0" />
+
+                            <Button x:Name="FullscreenButton"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Content="▢"
+                                    FontSize="13"
+                                    ToolTip="Tam ekran yap / Eski boyuta dön (F11)"
+                                    Click="FullscreenButton_Click"
+                                    Margin="0,0,2,0" />
+
+                            <Button x:Name="SettingsButton"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Content="⚙"
+                                    FontSize="13.5"
+                                    ToolTip="Ayarlar (Tema, Şeffaflık, Otomatik Başlatma)"
+                                    Click="SettingsButton_Click"
+                                    Margin="0,0,2,0" />
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Content="—"
+                                    ToolTip="Sistem tepsisine küçült (arka planda çalışmaya devam eder)"
+                                    Click="HideToTrayButton_Click"
+                                    Margin="0,0,1,0" />
+
+                            <Button Style="{StaticResource GhostButtonStyle}"
+                                    Content="✕"
+                                    ToolTip="Kapat"
+                                    Click="CloseWindowButton_Click" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ================= ROW 1: TOP NAVIGATION TABS BAR ================= -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource HeaderBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,6">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="TopTabsPanel" Orientation="Horizontal" VerticalAlignment="Center" />
+                    </ScrollViewer>
+                </Border>
+
+                <!-- ================= ROW 2: RPG XP & DAY SCORE STRIP ================= -->
+                <Border Grid.Row="2"
+                        Background="{DynamicResource PanelBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                        BorderThickness="0,0,0,1"
+                        Padding="16,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- XP Progress -->
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <Grid Margin="0,0,0,5">
+                                <TextBlock x:Name="XpSummaryText" Text="0 XP  ·  Sonraki seviyeye 150 XP"
+                                           FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="XpNextText" Text="0 / 150 XP"
+                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <Border Height="6" CornerRadius="3" Background="{DynamicResource TrackBgBrush}" ClipToBounds="True">
+                                <Border x:Name="XpBarFill" HorizontalAlignment="Left" Width="0" CornerRadius="3">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#8B5CF6" Offset="0" />
+                                            <GradientStop Color="#7C3AED" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Context Summary Box (Selected Day OR Active Roadmap Tab) -->
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource SubtleSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,6"
+                                MinWidth="156">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock x:Name="DayScoreLabelText" Text="Bugün"
+                                               FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock x:Name="DayPercentText" Text="%0"
+                                               FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentTextBrush}"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <TextBlock x:Name="DayPointsText" Text="0 / 0 puan"
+                                           FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Margin="0,1,0,5" />
+                                <Border Height="4" CornerRadius="2" Background="{DynamicResource TrackBgBrush}" ClipToBounds="True">
+                                    <Border x:Name="DayBarFill" HorizontalAlignment="Left" Width="0" CornerRadius="2"
+                                            Background="{DynamicResource AccentBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ================= ROW 3A: CALENDAR + TASKS + HABITS VIEW ================= -->
+                <Grid x:Name="CalendarMainView" Grid.Row="3" Margin="14,12,14,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="CalendarColumn" Width="320" />
+                        <ColumnDefinition x:Name="ColumnSpacer" Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT PANEL: AIRY MINIMALIST CALENDAR -->
+                    <Border x:Name="CalendarPanel"
+                            Grid.Column="0"
+                            Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="16,14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Row 0: 'Bugüne Dön' + Purple Circle '+' -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Content="Bugüne Dön"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource AccentTextBrush}"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Click="JumpToday_Click" />
+
+                                <Button Style="{StaticResource CircleAddButtonStyle}"
+                                        Content="+"
+                                        HorizontalAlignment="Right"
+                                        ToolTip="Seçili güne hızlı event/görev ekle"
+                                        Click="QuickFocusAddTask_Click" />
+                            </Grid>
+
+                            <!-- Row 1: 3-Month Horizontal Navigation -->
+                            <Grid Grid.Row="1" Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button x:Name="PrevMonthTextButton"
+                                        Grid.Column="0"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Content="Kasım 2026"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextMutedBrush}"
+                                        Padding="4,4"
+                                        HorizontalAlignment="Left"
+                                        Click="PrevMonth_Click" />
+
+                                <TextBlock x:Name="MonthTitleText"
+                                           Grid.Column="1"
+                                           Text="Aralık 2026"
+                                           FontSize="14.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0" />
+
+                                <Button x:Name="NextMonthTextButton"
+                                        Grid.Column="2"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Content="Ocak 2027"
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource TextMutedBrush}"
+                                        Padding="4,4"
+                                        HorizontalAlignment="Right"
+                                        Click="NextMonth_Click" />
+                            </Grid>
+
+                            <!-- Row 2: Weekday Headers -->
+                            <UniformGrid Grid.Row="2" Columns="7" Margin="0,0,0,6">
+                                <TextBlock Text="Pzt" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Sal" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Çar" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Per" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Cum" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Cmt" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Paz" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                            </UniformGrid>
+
+                            <!-- Row 3: Airy Calendar Grid -->
+                            <UniformGrid x:Name="CalendarDaysGrid" Grid.Row="3" Columns="7" Rows="6" />
+
+                            <!-- Row 4: Monthly Stats -->
+                            <StackPanel Grid.Row="4" Margin="0,10,0,0">
+                                <Border Height="1" Background="{DynamicResource BorderBrushSoft}" Margin="0,0,0,10" />
+                                <UniformGrid Columns="3">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="BU AY XP" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="MonthXpText" Text="+0" FontSize="14.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="BİTEN" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="MonthCompletedText" Text="0" FontSize="14.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="EN İYİ SERİ" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="BestStreakText" Text="0 gün" FontSize="14.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource StreakTextBrush}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- RIGHT PANEL: DAY EVENTS + DAILY HABITS -->
+                    <Border Grid.Column="2"
+                            Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="16,14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Selected Date Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource GhostButtonStyle}" Content="‹" FontSize="16" Padding="7,1"
+                                            ToolTip="Önceki gün" Click="PrevDay_Click" Margin="0,0,6,0" />
+                                    <TextBlock x:Name="SelectedDateTitleText"
+                                               Text="6 Aralık 2026, Pazar"
+                                               FontSize="15.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <Border x:Name="TodayBadge"
+                                            Background="{DynamicResource AccentSoftBgBrush}"
+                                            CornerRadius="8" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Bugün" FontSize="10.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}" />
+                                    </Border>
+                                </StackPanel>
+
+                                <Button Grid.Column="2" Style="{StaticResource GhostButtonStyle}" Content="›" FontSize="16" Padding="7,1"
+                                        ToolTip="Sonraki gün" Click="NextDay_Click" />
+                            </Grid>
+
+                            <!-- Scrollable Body -->
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,4,0">
+
+                                    <!-- ===== SECTION 1: GÜNÜN EVENTLERİ & YAPILACAKLARI ===== -->
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="Eventler &amp; Yapılacaklar"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource GhostButtonStyle}"
+                                                    Content="Mailden Hızlı Ekle"
+                                                    FontSize="11" Padding="7,2"
+                                                    Foreground="{DynamicResource AccentTextBrush}"
+                                                    ToolTip="Mail otomasyonu kurmadan duyuru/mail metnini yapıştırıp AI ile göreve çevir"
+                                                    Margin="0,0,8,0"
+                                                    Click="OpenQuickMailPaste_Click" />
+                                            <TextBlock x:Name="DayTasksCountText" Text="0 görev"
+                                                       FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Quick Add Event Box (EntryKind + Classification + Title + Color + XP) -->
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                                            BorderThickness="1"
+                                            CornerRadius="12" Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <!-- Entry Kind Selector (Görev vs Anımsatıcı vs Opsiyonel Bonus) -->
+                                            <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
+                                                <TextBlock Text="Tür:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           VerticalAlignment="Center" Margin="2,0,7,0" />
+                                                <RadioButton x:Name="NewKindTask" GroupName="NewEntryKind"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Content="Görev (To-Do)" IsChecked="True"
+                                                             Padding="8,3" Margin="0,0,5,0"
+                                                             Checked="NewEntryKind_Changed" />
+                                                <RadioButton x:Name="NewKindReminder" GroupName="NewEntryKind"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Content="Anımsatıcı (Event)"
+                                                             Padding="8,3" Margin="0,0,5,0"
+                                                             ToolTip="Sınav, toplantı, önemli tarih — tik ve XP olmaz, günlük yüzdeyi etkilemez"
+                                                             Checked="NewEntryKind_Changed" />
+                                                <RadioButton x:Name="NewKindBonus" GroupName="NewEntryKind"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Content="Opsiyonel Bonus (+50 XP)"
+                                                             Padding="8,3"
+                                                             ToolTip="Kulüp/seminer etkinliği — katılmazsan yüzde düşmez, katılırsan +50 Bonus XP"
+                                                             Checked="NewEntryKind_Changed" />
+                                            </WrapPanel>
+
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="108" />
+                                                    <ColumnDefinition Width="7" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Classification Input -->
+                                                <Grid Grid.Column="0">
+                                                    <TextBox x:Name="NewTaskCategoryBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             Padding="8,7"
+                                                             FontSize="12"
+                                                             ToolTip="Sınıflandırma etiketi (ör. SINAV, ÖDEV, PROJE, LAB)" />
+                                                    <TextBlock Text="Etiket (SINAV...)"
+                                                               IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="11"
+                                                               VerticalAlignment="Center"
+                                                               Margin="9,0,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=NewTaskCategoryBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <!-- Event Title Input -->
+                                                <Grid Grid.Column="2">
+                                                    <TextBox x:Name="NewTaskTitleBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             KeyDown="NewTaskTitleBox_KeyDown" />
+                                                    <TextBlock Text="Yeni event / görev ekle..."
+                                                               IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="12.5"
+                                                               VerticalAlignment="Center"
+                                                               Margin="12,0,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=NewTaskTitleBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <Button Grid.Column="3"
+                                                        Style="{StaticResource PrimaryButtonStyle}"
+                                                        Content="Ekle"
+                                                        Margin="8,0,0,0"
+                                                        Click="AddTaskButton_Click" />
+                                            </Grid>
+
+                                            <!-- Optional Time (Start/End), Location & Notes Row -->
+                                            <Grid Margin="0,7,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="62" />
+                                                    <ColumnDefinition Width="16" />
+                                                    <ColumnDefinition Width="62" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Grid Grid.Column="0">
+                                                    <TextBox x:Name="NewTaskStartTimeBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             Padding="6,5" FontSize="11.5" MaxLength="5"
+                                                             HorizontalContentAlignment="Center"
+                                                             ToolTip="Başlangıç saati (opsiyonel, HH:mm — ör. 14:30)" />
+                                                    <TextBlock Text="14:30" IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=NewTaskStartTimeBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <TextBlock Grid.Column="1" Text="–" Foreground="{DynamicResource TextMutedBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                                <Grid Grid.Column="2">
+                                                    <TextBox x:Name="NewTaskEndTimeBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             Padding="6,5" FontSize="11.5" MaxLength="5"
+                                                             HorizontalContentAlignment="Center"
+                                                             ToolTip="Bitiş saati (opsiyonel, HH:mm — ör. 16:00)" />
+                                                    <TextBlock Text="16:00" IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=NewTaskEndTimeBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <Grid Grid.Column="4">
+                                                    <TextBox x:Name="NewTaskLocationBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             Padding="8,5" FontSize="11.5"
+                                                             ToolTip="Yer / Konum (opsiyonel — ör. A116, Amfi, Online)" />
+                                                    <TextBlock Text="Ör. A116, Amfi, Online" IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="11" VerticalAlignment="Center" Margin="9,0,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=NewTaskLocationBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <Button x:Name="ToggleNewTaskDescBtn"
+                                                        Grid.Column="5"
+                                                        Style="{StaticResource GhostButtonStyle}"
+                                                        Content="+ Not"
+                                                        FontSize="11"
+                                                        Padding="8,4"
+                                                        Margin="6,0,0,0"
+                                                        ToolTip="İsteğe bağlı açıklama / not ekle"
+                                                        Click="ToggleNewTaskDesc_Click" />
+                                            </Grid>
+
+                                            <!-- Collapsible Optional Description Box -->
+                                            <Grid x:Name="NewTaskDescContainer" Margin="0,7,0,0" Visibility="Collapsed">
+                                                <TextBox x:Name="NewTaskDescriptionBox"
+                                                         Style="{StaticResource CleanTextBoxStyle}"
+                                                         AcceptsReturn="True"
+                                                         TextWrapping="Wrap"
+                                                         VerticalScrollBarVisibility="Auto"
+                                                         VerticalContentAlignment="Top"
+                                                         Height="54"
+                                                         Padding="8,6"
+                                                         FontSize="11.5" />
+                                                <TextBlock Text="İsteğe bağlı açıklama / sınav kapsamı / not..."
+                                                           IsHitTestVisible="False"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           FontSize="11"
+                                                           Margin="10,7,0,0"
+                                                           VerticalAlignment="Top">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Text, ElementName=NewTaskDescriptionBox}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+
+                                            <TextBlock x:Name="NewTaskValidationText"
+                                                       FontSize="11" Foreground="{DynamicResource DangerTextBrush}"
+                                                       Margin="2,5,0,0" Visibility="Collapsed" />
+
+                                            <!-- Quick Classification Chips -->
+                                            <WrapPanel x:Name="QuickCategoryChipsPanel" Margin="0,7,0,0" VerticalAlignment="Center" />
+
+                                            <!-- Priority + Unlimited XP + Color Swatches Row -->
+                                            <WrapPanel Margin="0,8,0,0" VerticalAlignment="Center">
+                                                <StackPanel x:Name="NewTaskPriorityGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="Öncelik:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" Margin="2,0,6,0" />
+
+                                                    <RadioButton x:Name="TaskPrioHigh" GroupName="TaskPrio"
+                                                                 Style="{StaticResource PriorityPillStyle}"
+                                                                 Padding="7,3.5" Margin="0,0,4,0" Checked="TaskPriority_Changed">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="6.5" Height="6.5" Fill="{DynamicResource PriorityHighBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Yüksek" FontSize="11" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                                        </StackPanel>
+                                                    </RadioButton>
+
+                                                    <RadioButton x:Name="TaskPrioMed" GroupName="TaskPrio"
+                                                                 Style="{StaticResource PriorityPillStyle}"
+                                                                 Padding="7,3.5" IsChecked="True" Margin="0,0,4,0" Checked="TaskPriority_Changed">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="6.5" Height="6.5" Fill="{DynamicResource PriorityMediumBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Orta" FontSize="11" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                                        </StackPanel>
+                                                    </RadioButton>
+
+                                                    <RadioButton x:Name="TaskPrioLow" GroupName="TaskPrio"
+                                                                 Style="{StaticResource PriorityPillStyle}"
+                                                                 Padding="7,3.5" Margin="0,0,10,0" Checked="TaskPriority_Changed">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="6.5" Height="6.5" Fill="{DynamicResource PriorityLowBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Düşük" FontSize="11" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                                        </StackPanel>
+                                                    </RadioButton>
+                                                </StackPanel>
+
+                                                <!-- Custom Unlimited XP -->
+                                                <StackPanel x:Name="NewTaskXpGroup" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                    <TextBlock Text="XP:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                    <TextBox x:Name="NewTaskPointsBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             Text="50"
+                                                             Width="56"
+                                                             Padding="4,3"
+                                                             HorizontalContentAlignment="Center"
+                                                             MaxLength="6"
+                                                             ToolTip="İstediğin miktarda XP (ör. 50, 150, 500)" />
+                                                </StackPanel>
+
+                                                <!-- Custom Event Color Picker Swatches -->
+                                                <StackPanel x:Name="NewTaskColorGroup" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="Renk:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <StackPanel x:Name="NewTaskColorSwatches" Orientation="Horizontal" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Scheduled Tasks List -->
+                                    <StackPanel x:Name="TasksListPanel" />
+
+                                    <TextBlock x:Name="TasksEmptyText"
+                                               Text="Bu gün için planlı event yok. Yukarıdan renk ve etiket seçerek ekleyebilirsin."
+                                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="4,4,0,12" Visibility="Collapsed" />
+
+                                    <!-- Soft Divider -->
+                                    <Border Height="1" Background="{DynamicResource BorderBrushSoft}" Margin="0,12,0,14" />
+
+                                    <!-- ===== SECTION 2: ALIŞKANLIKLAR (ESNEK TEKRAR + YAPTIM / YAPMADIM) ===== -->
+                                    <Grid Margin="0,0,0,10">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Alışkanlıklar"
+                                                       FontSize="13" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock x:Name="HabitsCountText" Text="(0)"
+                                                       FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                                       VerticalAlignment="Center" Margin="6,0,0,0" />
+                                            <TextBlock x:Name="HabitsRestHintText" Text=""
+                                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                                       VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button x:Name="ToggleAllHabitsButton"
+                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Content="Tümünü Yönet"
+                                                    FontSize="11.5"
+                                                    Margin="0,0,4,0"
+                                                    ToolTip="O gün dinlenme gününde olan alışkanlıkları da göster/düzenle"
+                                                    Click="ToggleAllHabitsButton_Click" />
+
+                                            <Button x:Name="ToggleAddHabitButton"
+                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Content="+ Alışkanlık Ekle"
+                                                    Foreground="{DynamicResource AccentTextBrush}"
+                                                    FontWeight="SemiBold"
+                                                    Click="ToggleAddHabitButton_Click" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Collapsible Quick Add Habit Box (with Recurrence Selector) -->
+                                    <Border x:Name="AddHabitPanel"
+                                            Background="{DynamicResource SubtleSurfaceBrush}"
+                                            BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="12"
+                                            Padding="10"
+                                            Margin="0,0,0,12"
+                                            Visibility="Collapsed">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Grid Grid.Column="0">
+                                                    <TextBox x:Name="NewHabitTitleBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             KeyDown="NewHabitTitleBox_KeyDown" />
+                                                    <TextBlock Text="Örn: 3 günde bir cilt bakımı, Pzt-Çar-Cum spor..."
+                                                               IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="12"
+                                                               VerticalAlignment="Center"
+                                                               Margin="12,0,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=NewHabitTitleBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <Button Grid.Column="1"
+                                                        Style="{StaticResource PrimaryButtonStyle}"
+                                                        Content="Kaydet"
+                                                        Margin="8,0,0,0"
+                                                        Click="AddHabitButton_Click" />
+                                            </Grid>
+
+                                            <!-- Recurrence Type Selector -->
+                                            <WrapPanel Margin="0,9,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Tekrar:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           VerticalAlignment="Center" Margin="2,0,7,0" />
+                                                <RadioButton x:Name="NewHabitRecDaily" GroupName="NewHabitRec"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Content="Her gün" IsChecked="True" Padding="8,3.5" Margin="0,0,5,0"
+                                                             Checked="NewHabitRecurrence_Changed" />
+                                                <RadioButton x:Name="NewHabitRecInterval" GroupName="NewHabitRec"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Content="Her X günde bir" Padding="8,3.5" Margin="0,0,5,0"
+                                                             Checked="NewHabitRecurrence_Changed" />
+                                                <RadioButton x:Name="NewHabitRecDays" GroupName="NewHabitRec"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Content="Belirli günler" Padding="8,3.5"
+                                                             Checked="NewHabitRecurrence_Changed" />
+                                            </WrapPanel>
+
+                                            <!-- Every N Days Options -->
+                                            <WrapPanel x:Name="NewHabitIntervalOptions" Margin="0,8,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                                <TextBlock Text="Her" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="2,0,6,0" />
+                                                <TextBox x:Name="NewHabitIntervalBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                         Text="3" Width="46" Padding="4,3" HorizontalContentAlignment="Center" MaxLength="3" />
+                                                <TextBlock Text="günde bir  ·  Başlangıç:" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,6,0" />
+                                                <TextBox x:Name="NewHabitStartDateBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                         Width="94" Padding="6,3" HorizontalContentAlignment="Center" MaxLength="10"
+                                                         ToolTip="YYYY-MM-DD (boşsa seçili gün)" />
+                                            </WrapPanel>
+
+                                            <!-- Specific Days of Week Toggles -->
+                                            <WrapPanel x:Name="NewHabitDaysOptions" Margin="0,8,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                                <ToggleButton x:Name="NewHabitDayMon" Style="{StaticResource DayTogglePillStyle}" Content="Pzt" IsChecked="True" Margin="0,0,4,0" />
+                                                <ToggleButton x:Name="NewHabitDayTue" Style="{StaticResource DayTogglePillStyle}" Content="Sal" Margin="0,0,4,0" />
+                                                <ToggleButton x:Name="NewHabitDayWed" Style="{StaticResource DayTogglePillStyle}" Content="Çar" IsChecked="True" Margin="0,0,4,0" />
+                                                <ToggleButton x:Name="NewHabitDayThu" Style="{StaticResource DayTogglePillStyle}" Content="Per" Margin="0,0,4,0" />
+                                                <ToggleButton x:Name="NewHabitDayFri" Style="{StaticResource DayTogglePillStyle}" Content="Cum" IsChecked="True" Margin="0,0,4,0" />
+                                                <ToggleButton x:Name="NewHabitDaySat" Style="{StaticResource DayTogglePillStyle}" Content="Cmt" Margin="0,0,4,0" />
+                                                <ToggleButton x:Name="NewHabitDaySun" Style="{StaticResource DayTogglePillStyle}" Content="Paz" />
+                                            </WrapPanel>
+
+                                            <WrapPanel Margin="0,9,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Öncelik:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           VerticalAlignment="Center" Margin="2,0,7,0" />
+                                                <RadioButton x:Name="HabitPrioHigh" GroupName="HabitPrio"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Margin="0,0,5,0" Checked="HabitPriority_Changed">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource PriorityHighBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Yüksek" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                                <RadioButton x:Name="HabitPrioMed" GroupName="HabitPrio"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             IsChecked="True" Margin="0,0,5,0" Checked="HabitPriority_Changed">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource PriorityMediumBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Orta" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                                    </StackPanel>
+                                                </RadioButton>
+                                                <RadioButton x:Name="HabitPrioLow" GroupName="HabitPrio"
+                                                             Style="{StaticResource PriorityPillStyle}"
+                                                             Margin="0,0,12,0" Checked="HabitPriority_Changed">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource PriorityLowBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Düşük" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                                    </StackPanel>
+                                                </RadioButton>
+
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="XP:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                    <TextBox x:Name="NewHabitPointsBox"
+                                                             Style="{StaticResource CleanTextBoxStyle}"
+                                                             Text="50"
+                                                             Width="56"
+                                                             Padding="4,3"
+                                                             HorizontalContentAlignment="Center"
+                                                             MaxLength="6" />
+                                                </StackPanel>
+                                            </WrapPanel>
+
+                                            <TextBlock x:Name="NewHabitValidationText"
+                                                       FontSize="11" Foreground="{DynamicResource DangerTextBrush}"
+                                                       Margin="2,6,0,0" Visibility="Collapsed" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- Daily Habits List (with Yaptım / Yapmadım pills) -->
+                                    <StackPanel x:Name="HabitsListPanel" />
+
+                                    <TextBlock x:Name="HabitsEmptyText"
+                                               Text="Henüz günlük alışkanlık yok. '+ Alışkanlık Ekle' ile ekleyebilirsin."
+                                               TextWrapping="Wrap"
+                                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="4,2,0,8" Visibility="Collapsed" />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ================= ROW 3B: ROADMAP / EE CHECKLIST TAB VIEW ================= -->
+                <Border x:Name="RoadmapMainView"
+                        Grid.Row="3"
+                        Margin="14,12,14,14"
+                        Background="{DynamicResource PanelBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="18,16"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /> <!-- Roadmap Header + Progress + Import Keep -->
+                            <RowDefinition Height="Auto" /> <!-- Add Item Bar -->
+                            <RowDefinition Height="Auto" /> <!-- Filter Pills -->
+                            <RowDefinition Height="*" />    <!-- Scrollable Roadmap Items -->
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0: Header & Progress -->
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="RoadmapTitleText" Text="⚡ EE Yol Haritası"
+                                               FontSize="17" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="RoadmapStatsText" Text="0 / 0 adım · %0"
+                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="12,2,0,0" />
+                                </StackPanel>
+                                <Border Height="7" CornerRadius="3.5" Background="{DynamicResource TrackBgBrush}"
+                                        Margin="0,8,16,0" ClipToBounds="True">
+                                    <Border x:Name="RoadmapProgressBarFill" HorizontalAlignment="Left" Width="0" CornerRadius="3.5"
+                                            Background="{DynamicResource SuccessBrush}" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="Google Keep'ten İçe Aktar"
+                                        Padding="13,7"
+                                        Margin="0,0,6,0"
+                                        Click="OpenKeepImport_Click" />
+                                <Button x:Name="DeleteRoadmapTabButton"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Content="Sekmeyi Sil"
+                                        Foreground="{DynamicResource DangerTextBrush}"
+                                        Click="DeleteCurrentRoadmapTab_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 1: Quick Add Roadmap Step -->
+                        <Border Grid.Row="1"
+                                Background="{DynamicResource SubtleSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                BorderThickness="1"
+                                CornerRadius="12" Padding="10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="115" />
+                                        <ColumnDefinition Width="7" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <TextBox x:Name="NewRoadmapCategoryBox"
+                                                 Style="{StaticResource CleanTextBoxStyle}"
+                                                 Padding="8,7" FontSize="12" />
+                                        <TextBlock Text="Alan (PCB, FPGA...)"
+                                                   IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   FontSize="11" VerticalAlignment="Center" Margin="9,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=NewRoadmapCategoryBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <Grid Grid.Column="2">
+                                        <TextBox x:Name="NewRoadmapTitleBox"
+                                                 Style="{StaticResource CleanTextBoxStyle}"
+                                                 KeyDown="NewRoadmapTitleBox_KeyDown" />
+                                        <TextBlock Text="Yeni gelişim adımı yaz ve Enter'a bas..."
+                                                   IsHitTestVisible="False"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   FontSize="12.5" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=NewRoadmapTitleBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <Button Grid.Column="3"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Content="Ekle" Margin="8,0,0,0"
+                                            Click="AddRoadmapItem_Click" />
+                                </Grid>
+
+                                <WrapPanel Margin="0,8,0,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,12,0">
+                                        <TextBlock Text="XP:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,5,0" />
+                                        <TextBox x:Name="NewRoadmapPointsBox"
+                                                 Style="{StaticResource CleanTextBoxStyle}"
+                                                 Text="100" Width="60" Padding="4,3"
+                                                 HorizontalContentAlignment="Center" MaxLength="6" />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Renk:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <StackPanel x:Name="NewRoadmapColorSwatches" Orientation="Horizontal" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Row 2: Filter Pills -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
+                            <RadioButton x:Name="FilterAll" GroupName="RoadmapFilter" Style="{StaticResource PriorityPillStyle}"
+                                         Content="Tümü" IsChecked="True" Margin="0,0,6,0" Checked="RoadmapFilter_Changed" />
+                            <RadioButton x:Name="FilterPending" GroupName="RoadmapFilter" Style="{StaticResource PriorityPillStyle}"
+                                         Content="Bekleyen" Margin="0,0,6,0" Checked="RoadmapFilter_Changed" />
+                            <RadioButton x:Name="FilterDone" GroupName="RoadmapFilter" Style="{StaticResource PriorityPillStyle}"
+                                         Content="Yaptım" Margin="0,0,6,0" Checked="RoadmapFilter_Changed" />
+                            <RadioButton x:Name="FilterNotDone" GroupName="RoadmapFilter" Style="{StaticResource PriorityPillStyle}"
+                                         Content="Yapmadım" Checked="RoadmapFilter_Changed" />
+                        </StackPanel>
+
+                        <!-- Row 3: Items List -->
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,0,4,0">
+                                <StackPanel x:Name="RoadmapItemsPanel" />
+                                <Border x:Name="RoadmapEmptyBox"
+                                        Background="{DynamicResource SubtleSurfaceBrush}"
+                                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="12" Padding="20" Margin="0,6,0,0"
+                                        Visibility="Collapsed">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="Bu listede henüz adım yok" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Google Keep'teki EE listeni kopyalayıp sağ üstteki 'Google Keep'ten İçe Aktar' butonuna yapıştırabilir veya yukarıdan tek tek ekleyebilirsin."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" Margin="0,6,0,12" />
+                                        <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                Content="Google Keep'ten İçe Aktar"
+                                                HorizontalAlignment="Center"
+                                                Click="OpenKeepImport_Click" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ================= ROW 3C: MAIL CAPTURED (MAİLDEN YAKALANANLAR) VIEW ================= -->
+                <Border x:Name="MailInboxView"
+                        Grid.Row="3"
+                        Margin="14,12,14,14"
+                        Background="{DynamicResource PanelBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="18,16"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Mailden Yakalananlar (AI Okul Asistanı)"
+                                           FontSize="16.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock x:Name="MailSyncMetaText"
+                                           Text="Son tarama: Henüz taranmadı · Kaynak: Gmail IMAP (Okul)"
+                                           FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,3,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Content="Mailden Hızlı Ekle"
+                                        Foreground="{DynamicResource AccentTextBrush}"
+                                        Margin="0,0,6,0"
+                                        Click="OpenQuickMailPaste_Click" />
+                                <Button x:Name="ScanMailNowButton"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="Şimdi Mailleri Tara"
+                                        Margin="0,0,6,0"
+                                        Click="ScanMailNow_Click" />
+                                <Button x:Name="ApproveAllMailButton"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Content="Hepsini Takvime Ekle"
+                                        Foreground="{DynamicResource SuccessTextBrush}"
+                                        FontWeight="SemiBold"
+                                        Margin="0,0,6,0"
+                                        Click="ApproveAllMail_Click" />
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Content="Mail Ayarları"
+                                        Click="OpenMailSettings_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Status Banner -->
+                        <Border x:Name="MailStatusBanner"
+                                Grid.Row="1"
+                                Background="{DynamicResource SubtleSurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="11,8"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <TextBlock x:Name="MailStatusBannerText"
+                                       FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </Border>
+
+                        <!-- Pending Items ScrollViewer -->
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Margin="0,0,4,0">
+                                <StackPanel x:Name="PendingMailListPanel" />
+
+                                <Border x:Name="PendingMailEmptyBox"
+                                        Background="{DynamicResource SubtleSurfaceBrush}"
+                                        BorderBrush="{DynamicResource BorderBrushSoft}"
+                                        BorderThickness="1"
+                                        CornerRadius="12" Padding="22" Margin="0,4,0,0"
+                                        Visibility="Collapsed">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="Onay bekleyen okul maili yok"
+                                                   FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Text="Mail Ayarları'ndan Gmail IMAP ('Okul' etiketi) veya Power Automate inbox_feed.json kaynağını ve Gemini API anahtarını girip 'Şimdi Mailleri Tara' butonuna basabilirsin. Sınav/ödev/lab teslimleri zorunlu görev, kulüp/seminerler +50 Bonus XP (Turkuaz Event) olarak buraya düşer."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="520" Margin="0,6,0,14" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                    Content="Mail Ayarlarını Aç"
+                                                    Margin="0,0,8,0"
+                                                    Click="OpenMailSettings_Click" />
+                                            <Button Style="{StaticResource GhostButtonStyle}"
+                                                    Content="Şimdi Tara"
+                                                    Click="ScanMailNow_Click" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ================= OVERLAY: LEVEL-UP TOAST ================= -->
+                <Border x:Name="LevelUpToast"
+                        Grid.RowSpan="4"
+                        VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,22"
+                        Padding="20,11"
+                        CornerRadius="14"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#7C3AED" Offset="0" />
+                            <GradientStop Color="#6D28D9" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="✦" FontSize="17" Foreground="#FDE68A" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="SEVİYE ATLADIN" FontSize="10.5" FontWeight="Bold" Foreground="#DDD6FE" />
+                            <TextBlock x:Name="LevelUpToastText" Text="Seviye 2 · Çaylak"
+                                       FontSize="13.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ================= OVERLAY: GOOGLE KEEP IMPORT MODAL ================= -->
+                <Grid x:Name="KeepImportOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" Width="460"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <TextBlock Text="Google Keep'ten İçe Aktar" FontSize="15.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" Click="CancelKeepImport_Click" />
+                            </Grid>
+
+                            <TextBlock Text="Google Keep'teki notunun içeriğini kopyalayıp aşağıya yapıştır. Her satır otomatik olarak 'Yaptım / Yapmadım' maddesine dönüştürülür. İstersen satır başına [PCB] gibi kategori yazabilirsin."
+                                       FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                            <TextBox x:Name="KeepImportTextBox"
+                                     Style="{StaticResource CleanTextBoxStyle}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     VerticalContentAlignment="Top"
+                                     Height="180"
+                                     Padding="10"
+                                     Margin="0,0,0,12" />
+
+                            <WrapPanel Margin="0,0,0,14" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock Text="Varsayılan Etiket:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBox x:Name="KeepImportCategoryBox" Style="{StaticResource CleanTextBoxStyle}"
+                                             Text="EE" Width="80" Padding="6,4" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Madde başı XP:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBox x:Name="KeepImportPointsBox" Style="{StaticResource CleanTextBoxStyle}"
+                                             Text="100" Width="62" Padding="6,4" HorizontalContentAlignment="Center" />
+                                </StackPanel>
+                            </WrapPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="İptal"
+                                        Margin="0,0,8,0" Click="CancelKeepImport_Click" />
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Listeyi İçe Aktar"
+                                        Padding="16,7" Click="ConfirmKeepImport_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ================= OVERLAY: NEW TAB MODAL ================= -->
+                <Grid x:Name="NewTabOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" Width="320"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <TextBlock Text="Yeni Sekme Ekle" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" Click="CancelNewTab_Click" />
+                            </Grid>
+
+                            <TextBlock Text="Sekme Adı" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                            <TextBox x:Name="NewTabNameBox" Style="{StaticResource CleanTextBoxStyle}"
+                                     Margin="0,0,0,14" KeyDown="NewTabNameBox_KeyDown" />
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="İptal"
+                                        Margin="0,0,6,0" Click="CancelNewTab_Click" />
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Oluştur"
+                                        Padding="16,7" Click="ConfirmNewTab_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ================= OVERLAY: SETTINGS MODAL (GENEL + MAIL & AI) ================= -->
+                <Grid x:Name="SettingsOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" Width="430" MaxHeight="580"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <TextBlock Text="Ayarlar" FontSize="15.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" Click="CloseSettings_Click" />
+                            </Grid>
+
+                            <!-- Settings Sub-Tabs -->
+                            <UniformGrid Grid.Row="1" Columns="2" Margin="0,0,0,14">
+                                <RadioButton x:Name="SettingsTabGeneralBtn" GroupName="SettingsSubTab"
+                                             Style="{StaticResource PriorityPillStyle}"
+                                             Content="Genel &amp; Görünüm" IsChecked="True" Margin="0,0,5,0"
+                                             Checked="SettingsSubTab_Changed" />
+                                <RadioButton x:Name="SettingsTabMailBtn" GroupName="SettingsSubTab"
+                                             Style="{StaticResource PriorityPillStyle}"
+                                             Content="Mail &amp; AI Otomasyon" Margin="5,0,0,0"
+                                             Checked="SettingsSubTab_Changed" />
+                            </UniformGrid>
+
+                            <!-- Scrollable Body -->
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,4,0">
+
+                                    <!-- SUB-TAB A: GENEL -->
+                                    <StackPanel x:Name="SettingsGeneralPanel">
+                                        <TextBlock Text="Tema" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <UniformGrid Columns="2" Margin="0,0,0,14">
+                                            <RadioButton x:Name="SettingThemeDark" GroupName="ThemeSetting"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Discord Grisi" Margin="0,0,5,0"
+                                                         Checked="SettingTheme_Changed" />
+                                            <RadioButton x:Name="SettingThemeLight" GroupName="ThemeSetting"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Yumuşak Açık" Margin="5,0,0,0"
+                                                         Checked="SettingTheme_Changed" />
+                                        </UniformGrid>
+
+                                        <TextBlock Text="Pencere Davranışı" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <StackPanel Margin="0,0,0,14">
+                                            <RadioButton x:Name="SettingPinDesktop" GroupName="PinModeSetting"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Masaüstüne Sabit (Widget Modu)"
+                                                         Margin="0,0,0,5" Checked="SettingPinMode_Changed" />
+                                            <RadioButton x:Name="SettingPinTop" GroupName="PinModeSetting"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Her Zaman Üstte"
+                                                         Margin="0,0,0,5" Checked="SettingPinMode_Changed" />
+                                            <RadioButton x:Name="SettingPinNormal" GroupName="PinModeSetting"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Normal Pencere (Görev Çubuğunda)"
+                                                         Checked="SettingPinMode_Changed" />
+                                        </StackPanel>
+
+                                        <Grid Margin="0,0,0,4">
+                                            <TextBlock Text="Pencere Opaklığı" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock x:Name="OpacityPercentText" Text="%100" FontSize="11.5"
+                                                       Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <Slider x:Name="OpacitySlider" Minimum="0.80" Maximum="1.0" Value="1.0"
+                                                TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                                ValueChanged="OpacitySlider_ValueChanged" Margin="0,0,0,14" />
+
+                                        <CheckBox x:Name="AutoStartCheckBox"
+                                                  Content="Windows açıldığında otomatik başlat"
+                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                                                  Margin="0,0,0,8"
+                                                  Checked="AutoStartCheckBox_Changed"
+                                                  Unchecked="AutoStartCheckBox_Changed" />
+
+                                        <CheckBox x:Name="MinimizeOnCloseCheckBox"
+                                                  Content="✕ basınca kapatmak yerine sistem tepsisine küçült"
+                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                                                  Margin="0,0,0,14"
+                                                  Checked="MinimizeOnCloseCheckBox_Changed"
+                                                  Unchecked="MinimizeOnCloseCheckBox_Changed" />
+
+                                        <Border Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="10,8" Margin="0,0,0,6">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="Kayıt Dosyası" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    <TextBlock x:Name="DataPathText" Text="%AppData%\QuestDay\data.json"
+                                                               FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               TextTrimming="CharacterEllipsis" MaxWidth="250" />
+                                                </StackPanel>
+                                                <Button Style="{StaticResource GhostButtonStyle}"
+                                                        Content="Klasörü Aç" FontSize="11"
+                                                        Foreground="{DynamicResource AccentTextBrush}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Click="OpenDataFolder_Click" />
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- SUB-TAB B: MAIL & AI OTOMASYON -->
+                                    <StackPanel x:Name="SettingsMailPanel" Visibility="Collapsed">
+                                        <Border Background="{DynamicResource AccentSoftBgBrush}"
+                                                BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                                                BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,12">
+                                            <Grid>
+                                                <StackPanel Margin="0,0,8,0">
+                                                    <TextBlock Text="İlk kez mi kuruyorsun?" FontSize="11.5" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock Text="Outlook iletme, Gmail şifresi, filtre ve ücretsiz Gemini API'yi 4 adımda bağla."
+                                                               FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                        Content="Kurulum Sihirbazını Başlat"
+                                                        FontSize="11" Padding="10,5"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Click="OpenSetupWizard_Click" />
+                                            </Grid>
+                                        </Border>
+
+                                        <TextBlock Text="Mail Kaynağı" FontSize="11.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <UniformGrid Columns="2" Margin="0,0,0,12">
+                                            <RadioButton x:Name="MailSourceImapRadio" GroupName="MailSourceGroup"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Gmail IMAP (Okul)" IsChecked="True" Margin="0,0,4,0"
+                                                         Checked="MailSourceType_Changed" />
+                                            <RadioButton x:Name="MailSourcePowerAutomateRadio" GroupName="MailSourceGroup"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Power Automate JSON" Margin="4,0,0,0"
+                                                         Checked="MailSourceType_Changed" />
+                                        </UniformGrid>
+
+                                        <!-- Power Automate Feed Path (shown when Power Automate selected) -->
+                                        <StackPanel x:Name="PowerAutomatePathSection" Visibility="Collapsed" Margin="0,0,0,10">
+                                            <TextBlock Text="OneDrive / inbox_feed.json Dosya Yolu" FontSize="11"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="PowerAutomatePathBox" Grid.Column="0"
+                                                         Style="{StaticResource CleanTextBoxStyle}" FontSize="11.5" />
+                                                <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}"
+                                                        Content="Gözat..." Margin="6,0,0,0"
+                                                        Click="BrowseFeedJson_Click" />
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <!-- Gmail IMAP / SMTP Credentials -->
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="110" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Gmail Adresi (IMAP + SMTP)" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="GmailAddressBox" Style="{StaticResource CleanTextBoxStyle}" FontSize="11.5" />
+                                            </StackPanel>
+                                            <StackPanel x:Name="ImapLabelSection" Grid.Column="2">
+                                                <TextBlock Text="Gmail Etiketi" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="ImapLabelBox" Style="{StaticResource CleanTextBoxStyle}" Text="Okul" FontSize="11.5" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Gmail Uygulama Şifresi (App Password · DPAPI şifreli)" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <PasswordBox x:Name="GmailAppPasswordBox"
+                                                     Background="{DynamicResource InputBgBrush}"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                                     BorderBrush="{DynamicResource BorderBrushMain}"
+                                                     BorderThickness="1" Padding="9,6" Margin="0,0,0,10" />
+
+                                        <TextBlock Text="Google Gemini API Key (gemini-3.5-flash-lite · DPAPI şifreli)" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <PasswordBox x:Name="GeminiApiKeyBox"
+                                                     Background="{DynamicResource InputBgBrush}"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                                     BorderBrush="{DynamicResource BorderBrushMain}"
+                                                     BorderThickness="1" Padding="9,6" Margin="0,0,0,10" />
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="90" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Özet Gönderilecek E-posta (boşsa Gmail)" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="NotifyToEmailBox" Style="{StaticResource CleanTextBoxStyle}" FontSize="11.5" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Özet Saati" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="DailySummaryTimeBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                         Text="08:30" HorizontalContentAlignment="Center" FontSize="11.5" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <CheckBox x:Name="AutoAddMailCheckBox"
+                                                  Content="Yakalanan görevleri onay beklemeden otomatik takvime ekle"
+                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11.5"
+                                                  Margin="0,0,0,7" />
+
+                                        <CheckBox x:Name="EnableDailySummaryCheckBox"
+                                                  Content="Her gün belirlenen saatte günlük özet maili gönder"
+                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11.5"
+                                                  Margin="0,0,0,10" />
+
+                                        <TextBlock x:Name="MailSettingsFeedbackText"
+                                                   Text="Şifre ve API anahtarı Windows DPAPI ile korunur, data.json'a yazılmaz."
+                                                   FontSize="10.8" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   Margin="0,0,0,10" />
+
+                                        <WrapPanel Margin="0,0,0,4">
+                                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                    Content="Mail Ayarlarını Kaydet"
+                                                    Padding="12,6" Margin="0,0,6,6"
+                                                    Click="SaveMailSettings_Click" />
+                                            <Button x:Name="SettingsScanMailBtn"
+                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Content="Şimdi Mailleri Tara"
+                                                    Margin="0,0,6,6"
+                                                    Click="ScanMailNow_Click" />
+                                            <Button x:Name="SettingsTestMailBtn"
+                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Content="Test Maili Gönder"
+                                                    Foreground="{DynamicResource AccentTextBrush}"
+                                                    Margin="0,0,0,6"
+                                                    Click="SendTestEmail_Click" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Footer -->
+                            <Grid Grid.Row="3" Margin="0,12,0,0">
+                                <Button Style="{StaticResource GhostButtonStyle}"
+                                        Content="Uygulamadan Çık" Foreground="#EF4444"
+                                        HorizontalAlignment="Left" Click="ExitApp_Click" />
+                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="Kapat" HorizontalAlignment="Right"
+                                        Padding="16,7" Click="CloseSettings_Click" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ================= OVERLAY: EDIT ITEM MODAL ================= -->
+                <Grid x:Name="EditOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" Width="400" MaxHeight="580"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <TextBlock x:Name="EditModalTitleText" Text="Düzenle" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" Click="CancelEdit_Click" />
+                            </Grid>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,4,0">
+                                    <StackPanel x:Name="EditKindSection" Margin="0,0,0,12">
+                                        <TextBlock Text="Kayıt Türü" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <WrapPanel>
+                                            <RadioButton x:Name="EditKindTask" GroupName="EditEntryKind"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Görev (To-Do)" Margin="0,0,5,4"
+                                                         Checked="EditEntryKind_Changed" />
+                                            <RadioButton x:Name="EditKindReminder" GroupName="EditEntryKind"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Anımsatıcı (Event)" Margin="0,0,5,4"
+                                                         Checked="EditEntryKind_Changed" />
+                                            <RadioButton x:Name="EditKindBonus" GroupName="EditEntryKind"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Opsiyonel Bonus (+50)" Margin="0,0,0,4"
+                                                         Checked="EditEntryKind_Changed" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="EditCategorySection" Margin="0,0,0,10">
+                                        <TextBlock Text="Sınıflandırma (Classification)" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                        <TextBox x:Name="EditCategoryBox" Style="{StaticResource CleanTextBoxStyle}" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="Başlık" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                                    <TextBox x:Name="EditTitleBox" Style="{StaticResource CleanTextBoxStyle}" Margin="0,0,0,12" />
+
+                                    <!-- Optional Schedule, Location & Description (for ScheduledTask) -->
+                                    <StackPanel x:Name="EditScheduleSection" Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="74" />
+                                                <ColumnDefinition Width="16" />
+                                                <ColumnDefinition Width="74" />
+                                                <ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Başlangıç" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="EditStartTimeBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                         Padding="6,5" MaxLength="5" HorizontalContentAlignment="Center"
+                                                         ToolTip="HH:mm (ör. 14:30)" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="1" Text="–" Foreground="{DynamicResource TextMutedBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Bitiş" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="EditEndTimeBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                         Padding="6,5" MaxLength="5" HorizontalContentAlignment="Center"
+                                                         ToolTip="HH:mm (ör. 16:00)" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="4">
+                                                <TextBlock Text="Yer / Konum" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <Grid>
+                                                    <TextBox x:Name="EditLocationBox" Style="{StaticResource CleanTextBoxStyle}" Padding="8,5" />
+                                                    <TextBlock Text="Ör. A116, Amfi, Online" IsHitTestVisible="False"
+                                                               Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontSize="11" VerticalAlignment="Center" Margin="9,0,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, ElementName=EditLocationBox}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Açıklama / Not (isteğe bağlı)" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <TextBox x:Name="EditDescriptionBox"
+                                                 Style="{StaticResource CleanTextBoxStyle}"
+                                                 AcceptsReturn="True"
+                                                 TextWrapping="Wrap"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 VerticalContentAlignment="Top"
+                                                 Height="68"
+                                                 Padding="8,6"
+                                                 FontSize="12" />
+                                    </StackPanel>
+
+                                    <!-- Habit Recurrence Section (shown when editing a DailyHabit) -->
+                                    <StackPanel x:Name="EditHabitRecurrenceSection" Margin="0,0,0,12" Visibility="Collapsed">
+                                        <TextBlock Text="Tekrar Döngüsü" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <RadioButton x:Name="EditHabitRecDaily" GroupName="EditHabitRec"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Her gün" Margin="0,0,5,4"
+                                                         Checked="EditHabitRecurrence_Changed" />
+                                            <RadioButton x:Name="EditHabitRecInterval" GroupName="EditHabitRec"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Her X günde bir" Margin="0,0,5,4"
+                                                         Checked="EditHabitRecurrence_Changed" />
+                                            <RadioButton x:Name="EditHabitRecDays" GroupName="EditHabitRec"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Belirli günler" Margin="0,0,0,4"
+                                                         Checked="EditHabitRecurrence_Changed" />
+                                        </WrapPanel>
+
+                                        <WrapPanel x:Name="EditHabitIntervalOptions" Margin="0,0,0,6" VerticalAlignment="Center" Visibility="Collapsed">
+                                            <TextBlock Text="Her" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBox x:Name="EditHabitIntervalBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                     Text="3" Width="48" Padding="4,3" HorizontalContentAlignment="Center" MaxLength="3" />
+                                            <TextBlock Text="günde bir  ·  Başlangıç:" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="6,0,6,0" />
+                                            <TextBox x:Name="EditHabitStartDateBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                     Width="96" Padding="6,3" HorizontalContentAlignment="Center" MaxLength="10" />
+                                        </WrapPanel>
+
+                                        <WrapPanel x:Name="EditHabitDaysOptions" Margin="0,0,0,4" VerticalAlignment="Center" Visibility="Collapsed">
+                                            <ToggleButton x:Name="EditHabitDayMon" Style="{StaticResource DayTogglePillStyle}" Content="Pzt" Margin="0,0,4,4" />
+                                            <ToggleButton x:Name="EditHabitDayTue" Style="{StaticResource DayTogglePillStyle}" Content="Sal" Margin="0,0,4,4" />
+                                            <ToggleButton x:Name="EditHabitDayWed" Style="{StaticResource DayTogglePillStyle}" Content="Çar" Margin="0,0,4,4" />
+                                            <ToggleButton x:Name="EditHabitDayThu" Style="{StaticResource DayTogglePillStyle}" Content="Per" Margin="0,0,4,4" />
+                                            <ToggleButton x:Name="EditHabitDayFri" Style="{StaticResource DayTogglePillStyle}" Content="Cum" Margin="0,0,4,4" />
+                                            <ToggleButton x:Name="EditHabitDaySat" Style="{StaticResource DayTogglePillStyle}" Content="Cmt" Margin="0,0,4,4" />
+                                            <ToggleButton x:Name="EditHabitDaySun" Style="{StaticResource DayTogglePillStyle}" Content="Paz" Margin="0,0,0,4" />
+                                        </WrapPanel>
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="EditPrioritySection" Margin="0,0,0,12">
+                                        <TextBlock Text="Öncelik" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="EditPrioHigh" GroupName="EditPrio"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Yüksek" Margin="0,0,5,0" Checked="EditPriority_Changed" />
+                                            <RadioButton x:Name="EditPrioMed" GroupName="EditPrio"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Orta" Margin="0,0,5,0" Checked="EditPriority_Changed" />
+                                            <RadioButton x:Name="EditPrioLow" GroupName="EditPrio"
+                                                         Style="{StaticResource PriorityPillStyle}"
+                                                         Content="Düşük" Checked="EditPriority_Changed" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="EditColorSection" Margin="0,0,0,12">
+                                        <TextBlock Text="Renk" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <StackPanel x:Name="EditColorSwatches" Orientation="Horizontal" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="EditXpSection" Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                        <TextBlock Text="XP Miktarı:" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBox x:Name="EditPointsBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                 Width="78" HorizontalContentAlignment="Center" MaxLength="6" />
+                                    </StackPanel>
+
+                                    <TextBlock x:Name="EditValidationText"
+                                               FontSize="11" Foreground="{DynamicResource DangerTextBrush}"
+                                               Margin="0,0,0,6" Visibility="Collapsed" />
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="İptal"
+                                        Margin="0,0,6,0" Click="CancelEdit_Click" />
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Kaydet"
+                                        Padding="16,7" Click="SaveEdit_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ================= OVERLAY: PROFILE & ANALYTICS SCREEN ================= -->
+                <Grid x:Name="ProfileOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" MaxWidth="780" MaxHeight="600"
+                            Margin="18"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Profil &amp; İstatistikler" FontSize="16" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <Border Background="{DynamicResource AccentSoftBgBrush}" CornerRadius="8"
+                                            Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ProfileHeaderRankText" Text="Lv. 1 · Çaylak"
+                                                   FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}" />
+                                    </Border>
+                                </StackPanel>
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" Click="CloseProfile_Click" />
+                            </Grid>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,6,0">
+
+                                    <!-- 1. IDENTITY & RPG CARD -->
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                                            BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Grid.Column="0" Width="62" Height="62" CornerRadius="31" ClipToBounds="True"
+                                                        Background="{DynamicResource PanelBgBrush}"
+                                                        BorderBrush="{DynamicResource AccentSoftBorderBrush}" BorderThickness="2"
+                                                        Margin="0,0,14,0" VerticalAlignment="Center">
+                                                    <Image x:Name="ProfileAvatarImage"
+                                                           Source="pack://application:,,,/Assets/questday_logo.png"
+                                                           Stretch="UniformToFill"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="ProfileDisplayNameText" Text="QuestDay Kullanıcısı"
+                                                               FontSize="16.5" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                    <TextBlock x:Name="ProfileSubtitleText" Text="RPG Görev &amp; Alışkanlık Takipçisi"
+                                                               FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                               Margin="0,2,0,0" />
+                                                    <TextBlock x:Name="ProfileStatusNoteText" Text=""
+                                                               FontSize="11" Foreground="{DynamicResource AccentTextBrush}"
+                                                               Margin="0,3,0,0" Visibility="Collapsed" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Content="Avatar Değiştir"
+                                                            FontSize="11" Margin="0,0,4,0" Click="ChangeProfileAvatar_Click" />
+                                                    <Button x:Name="ProfileEditToggleBtn" Style="{StaticResource GhostButtonStyle}"
+                                                            Content="Düzenle" FontSize="11" Foreground="{DynamicResource AccentTextBrush}"
+                                                            Click="ToggleProfileEdit_Click" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- Inline Profile Edit Box -->
+                                            <Border x:Name="ProfileEditPanel" Visibility="Collapsed"
+                                                    Background="{DynamicResource PanelBgBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"
+                                                    CornerRadius="10" Padding="10" Margin="0,10,0,0">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="8" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0">
+                                                            <TextBlock Text="Görünen Ad" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3" />
+                                                            <TextBox x:Name="ProfileNameEditBox" Style="{StaticResource CleanTextBoxStyle}" FontSize="11.5" Padding="8,5" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2">
+                                                            <TextBlock Text="Unvan / Bölüm" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3" />
+                                                            <TextBox x:Name="ProfileSubtitleEditBox" Style="{StaticResource CleanTextBoxStyle}" FontSize="11.5" Padding="8,5" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <TextBlock Text="Durum / Odak Notu (isteğe bağlı)" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,3" />
+                                                    <TextBox x:Name="ProfileStatusEditBox" Style="{StaticResource CleanTextBoxStyle}" FontSize="11.5" Padding="8,5" Margin="0,0,0,8" />
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                        <Button Style="{StaticResource GhostButtonStyle}" Content="Varsayılan Logoya Sıfırla"
+                                                                FontSize="11" Margin="0,0,6,0" Click="ResetProfileAvatar_Click" />
+                                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Profili Kaydet"
+                                                                FontSize="11" Padding="12,5" Click="SaveProfileIdentity_Click" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- XP Progress Inside Profile -->
+                                            <Grid Margin="0,12,0,4">
+                                                <TextBlock x:Name="ProfileXpDetailText" Text="0 XP · Sonraki seviyeye 150 XP"
+                                                           FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock x:Name="ProfileXpRatioText" Text="0 / 150 XP"
+                                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <Border Height="6" CornerRadius="3" Background="{DynamicResource TrackBgBrush}" ClipToBounds="True">
+                                                <Border x:Name="ProfileXpBarFill" HorizontalAlignment="Left" Width="0" CornerRadius="3">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#8B5CF6" Offset="0" />
+                                                            <GradientStop Color="#7C3AED" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 2. COMPLETION & STREAK KPI CARDS -->
+                                    <UniformGrid Columns="4" Margin="0,0,0,12">
+                                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="11" Padding="12,10" Margin="0,0,6,0">
+                                            <StackPanel>
+                                                <TextBlock Text="BU HAFTA BİTEN" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock x:Name="ProfileWeekCountText" Text="0" FontSize="19" FontWeight="Bold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0" />
+                                                <TextBlock Text="görev &amp; alışkanlık" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="11" Padding="12,10" Margin="3,0,3,0">
+                                            <StackPanel>
+                                                <TextBlock Text="BU AY BİTEN" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock x:Name="ProfileMonthCountText" Text="0" FontSize="19" FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentTextBrush}" Margin="0,2,0,0" />
+                                                <TextBlock x:Name="ProfileTotalDoneSubText" Text="Toplam 0 görev" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="11" Padding="12,10" Margin="3,0,3,0">
+                                            <StackPanel>
+                                                <TextBlock Text="SERİ / EN UZUN" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock x:Name="ProfileStreakSummaryText" Text="0g / 0g" FontSize="19" FontWeight="Bold"
+                                                           Foreground="{DynamicResource StreakTextBrush}" Margin="0,2,0,0" />
+                                                <TextBlock Text="güncel · rekor" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource SubtleSurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="11" Padding="12,10" Margin="6,0,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="SON 30 GÜN ORT." FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock x:Name="ProfileAvg30Text" Text="%0" FontSize="19" FontWeight="Bold"
+                                                           Foreground="{DynamicResource SuccessTextBrush}" Margin="0,2,0,0" />
+                                                <TextBlock x:Name="ProfileRoadmapSummaryText" Text="Yol Haritası: 0/0" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+
+                                    <!-- 3. GITHUB-STYLE 16-WEEK ACTIVITY HEATMAP -->
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                                            BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,8">
+                                                <TextBlock Text="Aktivite Matrisi (Son 16 Hafta)" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock Text="Az" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                    <Border Width="11" Height="11" CornerRadius="2.5" Background="{DynamicResource TrackBgBrush}" Margin="0,0,3,0" />
+                                                    <Border Width="11" Height="11" CornerRadius="2.5" Background="#4C1D95" Margin="0,0,3,0" />
+                                                    <Border Width="11" Height="11" CornerRadius="2.5" Background="#6D28D9" Margin="0,0,3,0" />
+                                                    <Border Width="11" Height="11" CornerRadius="2.5" Background="#8B5CF6" Margin="0,0,3,0" />
+                                                    <Border Width="11" Height="11" CornerRadius="2.5" Background="#22C55E" Margin="0,0,5,0" />
+                                                    <TextBlock Text="Çok" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="28" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <UniformGrid Grid.Column="0" Rows="7" Margin="0,0,4,0">
+                                                    <TextBlock Text="Pzt" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="" />
+                                                    <TextBlock Text="Çar" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="" />
+                                                    <TextBlock Text="Cum" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="" />
+                                                    <TextBlock Text="Paz" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                </UniformGrid>
+                                                <Grid x:Name="ProfileHeatmapGrid" Grid.Column="1" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 4. CATEGORY DISTRIBUTION + HABIT CONSISTENCY -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Background="{DynamicResource SubtleSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="12" Padding="14,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Kategori &amp; Etkinlik Dağılımı" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                                <StackPanel x:Name="ProfileCategoryPanel" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Column="2" Background="{DynamicResource SubtleSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="12" Padding="14,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Alışkanlık Karnesi (Son 30 Gün)" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                                <StackPanel x:Name="ProfileHabitsPanel" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- 5. ACHIEVEMENT BADGES -->
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSoft}"
+                                            BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="Başarımlar" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                            <WrapPanel x:Name="ProfileBadgesPanel" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 6. BACKUP MANAGEMENT & AUTOMATION STATUS -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Veri ve Yedek Yönetimi -->
+                                        <Border Grid.Column="0" Background="{DynamicResource SubtleSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="12" Padding="14,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Veri &amp; Yedek Yönetimi" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                                <TextBlock Text="data.json dosyanı dışa aktar veya doğrulanmış yedekten güvenle geri yükle (DPAPI şifreleri dahil edilmez)."
+                                                           FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap" Margin="0,0,0,10" />
+                                                <WrapPanel>
+                                                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="Yedeği Dışa Aktar"
+                                                            FontSize="11.5" Padding="11,6" Margin="0,0,6,6"
+                                                            Click="ExportBackup_Click" />
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Content="Yedekten Geri Yükle"
+                                                            FontSize="11.5" Margin="0,0,6,6"
+                                                            Click="ImportBackup_Click" />
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Content="Klasörü Aç"
+                                                            FontSize="11.5" Margin="0,0,0,6"
+                                                            Click="OpenDataFolder_Click" />
+                                                </WrapPanel>
+                                                <TextBlock x:Name="ProfileBackupStatusText" FontSize="10.8"
+                                                           Foreground="{DynamicResource SuccessTextBrush}"
+                                                           TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Otomasyon ve Sistem Durumu -->
+                                        <Border Grid.Column="2" Background="{DynamicResource SubtleSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="12" Padding="14,12">
+                                            <StackPanel>
+                                                <TextBlock Text="Otomasyon &amp; Sistem Durumu" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                                <TextBlock x:Name="ProfileLastScanText" Text="Son mail taraması: Henüz taranmadı"
+                                                           FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3" />
+                                                <TextBlock x:Name="ProfileLabelStatusText" Text="Aktif etiket: Okul · Kaynak: Gmail IMAP"
+                                                           FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3" />
+                                                <TextBlock x:Name="ProfileStartupStatusText" Text="Windows Başlangıç: Kapalı"
+                                                           FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,10" />
+                                                <WrapPanel>
+                                                    <Button x:Name="ProfileScanMailBtn" Style="{StaticResource PrimaryButtonStyle}"
+                                                            Content="Şimdi Tara" FontSize="11.5" Padding="12,6" Margin="0,0,6,6"
+                                                            Click="ScanMailNow_Click" />
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Content="Ayarlar"
+                                                            FontSize="11.5" Margin="0,0,6,6"
+                                                            Click="OpenSettingsFromProfile_Click" />
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Content="Kurulum Sihirbazı"
+                                                            FontSize="11.5" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,0,6"
+                                                            Click="OpenSetupWizard_Click" />
+                                                </WrapPanel>
+                                                <TextBlock x:Name="ProfileScanFeedbackText" FontSize="10.8"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ================= OVERLAY: 4-STEP SETUP WIZARD MODAL ================= -->
+                <Grid x:Name="SetupWizardOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" Width="540" MaxHeight="580"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Mail &amp; AI Kurulum Sihirbazı" FontSize="15.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="WizardStepSubtitleText" Text="Adım 1 / 4 · Outlook Web İletme"
+                                               FontSize="11.5" Foreground="{DynamicResource AccentTextBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="SkipSetupWizard_Click" />
+                            </Grid>
+
+                            <!-- 4-Step Progress Indicator -->
+                            <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,14">
+                                <Border x:Name="WizardDot1" Height="4" CornerRadius="2" Background="{DynamicResource AccentBrush}" Margin="0,0,4,0" />
+                                <Border x:Name="WizardDot2" Height="4" CornerRadius="2" Background="{DynamicResource TrackBgBrush}" Margin="2,0,2,0" />
+                                <Border x:Name="WizardDot3" Height="4" CornerRadius="2" Background="{DynamicResource TrackBgBrush}" Margin="2,0,2,0" />
+                                <Border x:Name="WizardDot4" Height="4" CornerRadius="2" Background="{DynamicResource TrackBgBrush}" Margin="4,0,0,0" />
+                            </UniformGrid>
+
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,4,0">
+
+                                    <!-- STEP 1: OUTLOOK WEB FORWARDING -->
+                                    <StackPanel x:Name="WizardStep1Panel">
+                                        <TextBlock Text="1. Okul Mailini Gmail'e Yönlendir (Outlook Web)"
+                                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <TextBlock Text="Üniversite Outlook hesabına gelen sınav, ödev ve etkinlik maillerini otomatik yakalamak için Gmail hesabına yönlendirme açmalısın."
+                                                   FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                        <Border Background="{DynamicResource StreakSoftBgBrush}"
+                                                BorderBrush="{DynamicResource StreakSoftBorderBrush}"
+                                                BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,12">
+                                            <TextBlock Text="ÖNEMLİ UYARI: Masaüstü Outlook kuralları yerine mutlaka Outlook Web 'İletme' ayarını kullanın ve 'İletilen iletilerin bir kopyasını sakla' kutucuğunu işaretleyin ki okul kutunuzda mailleriniz kaybolmasın."
+                                                       FontSize="11.5" Foreground="{DynamicResource StreakTextBrush}" TextWrapping="Wrap" />
+                                        </Border>
+
+                                        <Button Style="{StaticResource PrimaryButtonStyle}"
+                                                Content="Outlook Web İletme Sayfasını Aç ↗"
+                                                HorizontalAlignment="Left" Padding="14,7" Margin="0,0,0,10"
+                                                Click="WizardOpenOutlookForwarding_Click" />
+
+                                        <TextBlock Text="İstersen mail otomasyonu kurmadan 'Şimdilik Atla' deyip QuestDay'i doğrudan görev/alışkanlık takipçisi olarak veya 'Mailden Hızlı Ekle' ile kullanabilirsin."
+                                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <!-- STEP 2: GOOGLE APP PASSWORDS + LIVE IMAP/SMTP TEST -->
+                                    <StackPanel x:Name="WizardStep2Panel" Visibility="Collapsed">
+                                        <TextBlock Text="2. Google Uygulama Şifresi (App Password)"
+                                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <TextBlock Text="Normal Gmail şifren yerine Google Hesabından 16 haneli 'Uygulama Şifresi' oluştur. Yapıştırdığın boşluklar otomatik temizlenir ve şifre sadece Windows DPAPI ile şifreli saklanır."
+                                                   FontSize="11.8" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                        <Button Style="{StaticResource GhostButtonStyle}"
+                                                Content="Google App Passwords Sayfasını Aç ↗"
+                                                Foreground="{DynamicResource AccentTextBrush}"
+                                                HorizontalAlignment="Left" Margin="0,0,0,10"
+                                                Click="WizardOpenGoogleAppPasswords_Click" />
+
+                                        <TextBlock Text="Gmail Adresin" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <TextBox x:Name="WizardGmailBox" Style="{StaticResource CleanTextBoxStyle}" Margin="0,0,0,10" />
+
+                                        <TextBlock Text="16 Haneli Google Uygulama Şifresi (boşluklar otomatik temizlenir)"
+                                                   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <PasswordBox x:Name="WizardAppPassBox"
+                                                     Background="{DynamicResource InputBgBrush}"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                                     BorderBrush="{DynamicResource BorderBrushMain}"
+                                                     BorderThickness="1" Padding="9,6" Margin="0,0,0,10" />
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button x:Name="WizardTestMailBtn" Style="{StaticResource PrimaryButtonStyle}"
+                                                    Content="IMAP &amp; SMTP Bağlantısını Test Et"
+                                                    Padding="13,6" Click="WizardTestImapSmtp_Click" />
+                                        </StackPanel>
+
+                                        <TextBlock x:Name="WizardStep2StatusText" FontSize="11.5" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+
+                                    <!-- STEP 3: GMAIL LABEL & FILTER GENERATOR -->
+                                    <StackPanel x:Name="WizardStep3Panel" Visibility="Collapsed">
+                                        <TextBlock Text="3. Gmail Etiket ve Filtre Oluştur"
+                                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <TextBlock Text="Okul adresini aşağıya yaz; senin için hazır Gmail filtre sorgusu üretelim. Gmail arama çubuğunda filtre oluşturup bu sorguyu yapıştır."
+                                                   FontSize="11.8" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="110" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="Okul E-posta Adresin (ör. ad.soyad@universite.edu.tr)" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="WizardSchoolEmailBox" Style="{StaticResource CleanTextBoxStyle}"
+                                                         TextChanged="WizardSchoolEmailBox_TextChanged" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Gmail Etiketi" FontSize="11"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                                <TextBox x:Name="WizardLabelBox" Style="{StaticResource CleanTextBoxStyle}" Text="Okul" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Hazır Gmail Filtre Sorgusu" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="WizardFilterPreviewBox" Grid.Column="0"
+                                                     Style="{StaticResource CleanTextBoxStyle}" IsReadOnly="True"
+                                                     Text="from:edu.tr" />
+                                            <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
+                                                    Content="Filtreyi Kopyala" Margin="8,0,0,0"
+                                                    Click="WizardCopyFilter_Click" />
+                                        </Grid>
+
+                                        <Border Background="{DynamicResource StreakSoftBgBrush}"
+                                                BorderBrush="{DynamicResource StreakSoftBorderBrush}"
+                                                BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,0,0,8">
+                                            <TextBlock Text="SPAM KORUMASI: Gmail filtresini kaydederken 'Etiketi uygula: Okul' ve mutlaka 'Hiçbir zaman Spam'e gönderme' kutucuklarını işaretleyin."
+                                                       FontSize="11.5" Foreground="{DynamicResource StreakTextBrush}" TextWrapping="Wrap" />
+                                        </Border>
+
+                                        <TextBlock x:Name="WizardStep3StatusText" FontSize="11"
+                                                   Foreground="{DynamicResource SuccessTextBrush}" />
+                                    </StackPanel>
+
+                                    <!-- STEP 4: FREE GEMINI API KEY + TEST -->
+                                    <StackPanel x:Name="WizardStep4Panel" Visibility="Collapsed">
+                                        <TextBlock Text="4. Ücretsiz Gemini API Anahtarı (Kartsız)"
+                                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                        <TextBlock Text="Google AI Studio'dan kredi kartı gerekmeden ücretsiz bir Gemini API anahtarı alabilirsin. QuestDay bu anahtarla sadece okul maillerinden başlık/tarih/saat/yer çıkarır."
+                                                   FontSize="11.8" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                        <Button Style="{StaticResource GhostButtonStyle}"
+                                                Content="Google AI Studio API Anahtarı Al ↗"
+                                                Foreground="{DynamicResource AccentTextBrush}"
+                                                HorizontalAlignment="Left" Margin="0,0,0,10"
+                                                Click="WizardOpenAiStudio_Click" />
+
+                                        <TextBlock Text="Gemini API Anahtarı (DPAPI şifreli)" FontSize="11"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <PasswordBox x:Name="WizardGeminiKeyBox"
+                                                     Background="{DynamicResource InputBgBrush}"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                                     BorderBrush="{DynamicResource BorderBrushMain}"
+                                                     BorderThickness="1" Padding="9,6" Margin="0,0,0,10" />
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button x:Name="WizardTestAiBtn" Style="{StaticResource PrimaryButtonStyle}"
+                                                    Content="AI Bağlantısını Test Et" Padding="13,6"
+                                                    Click="WizardTestAi_Click" />
+                                        </StackPanel>
+
+                                        <TextBlock x:Name="WizardStep4StatusText" FontSize="11.5" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Footer Navigation -->
+                            <Grid Grid.Row="3" Margin="0,14,0,0">
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="Şimdilik Atla"
+                                        HorizontalAlignment="Left" Click="SkipSetupWizard_Click" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="WizardBackBtn" Style="{StaticResource GhostButtonStyle}" Content="‹ Geri"
+                                            Margin="0,0,6,0" Visibility="Collapsed" Click="WizardBack_Click" />
+                                    <Button x:Name="WizardNextBtn" Style="{StaticResource PrimaryButtonStyle}" Content="İleri ›"
+                                            Padding="16,7" Click="WizardNext_Click" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ================= OVERLAY: QUICK MAIL PASTE (MAİLDEN HIZLI EKLE) ================= -->
+                <Grid x:Name="QuickMailPasteOverlay" Grid.RowSpan="4" Background="{DynamicResource OverlayScrimBrush}" Visibility="Collapsed">
+                    <Border Background="{DynamicResource PanelBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushMain}"
+                            BorderThickness="1"
+                            CornerRadius="16" Padding="20" Width="540" MaxHeight="590"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Mailden Hızlı Ekle (AI Çözümleyici)" FontSize="15.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Mail otomasyonu kurmadan herhangi bir duyuru, WhatsApp mesajı veya e-postayı yapıştır; tarih, saat, yer ve görevleri otomatik çıkaralım."
+                                               FontSize="11.2" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="✕"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Click="CloseQuickMailPaste_Click" />
+                            </Grid>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Margin="0,0,4,0">
+                                    <TextBox x:Name="QuickPasteInputBox"
+                                             Style="{StaticResource CleanTextBoxStyle}"
+                                             AcceptsReturn="True" TextWrapping="Wrap"
+                                             VerticalScrollBarVisibility="Auto"
+                                             VerticalContentAlignment="Top"
+                                             Height="145" Padding="10" Margin="0,0,0,10" />
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <Button x:Name="QuickPasteAnalyzeBtn" Style="{StaticResource PrimaryButtonStyle}"
+                                                Content="AI ile Çözümle" Padding="14,6" Margin="0,0,8,0"
+                                                Click="QuickPasteAnalyze_Click" />
+                                        <Button x:Name="QuickPasteAddAllBtn" Style="{StaticResource GhostButtonStyle}"
+                                                Content="Tümünü Takvime Ekle" Foreground="{DynamicResource SuccessTextBrush}"
+                                                FontWeight="SemiBold" Visibility="Collapsed"
+                                                Click="QuickPasteAddAll_Click" />
+                                    </StackPanel>
+
+                                    <TextBlock x:Name="QuickPasteStatusText" FontSize="11.5" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8" />
+
+                                    <StackPanel x:Name="QuickPasteResultsPanel" />
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <Grid Grid.Row="2" Margin="0,12,0,0">
+                                <Button Style="{StaticResource GhostButtonStyle}" Content="API Anahtarı Ayarla"
+                                        HorizontalAlignment="Left" Foreground="{DynamicResource AccentTextBrush}"
+                                        Click="OpenMailSettingsFromQuickPaste_Click" />
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Kapat"
+                                        HorizontalAlignment="Right" Padding="16,7" Click="CloseQuickMailPaste_Click" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

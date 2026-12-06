@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>QuestDaySetup</AssemblyName>
+    <RootNamespace>QuestDaySetup</RootNamespace>
+    <ApplicationIcon>..\Assets\questday.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Description>QuestDay Kurulum Sihirbazı</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\Assets\questday_logo.png">
+      <Link>Assets\questday_logo.png</Link>
+    </Resource>
+    <EmbeddedResource Include="..\bin\Release\net10.0-windows\QuestDay.exe" LogicalName="Payload.QuestDay.exe" />
+    <EmbeddedResource Include="..\bin\Release\net10.0-windows\QuestDay.dll" LogicalName="Payload.QuestDay.dll" />
+    <EmbeddedResource Include="..\bin\Release\net10.0-windows\QuestDay.deps.json" LogicalName="Payload.QuestDay.deps.json" />
+    <EmbeddedResource Include="..\bin\Release\net10.0-windows\QuestDay.runtimeconfig.json" LogicalName="Payload.QuestDay.runtimeconfig.json" />
+    <EmbeddedResource Include="..\Assets\questday.ico" LogicalName="Payload.questday.ico" />
+  </ItemGroup>
+
+</Project>

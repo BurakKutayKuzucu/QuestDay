@@ -1,0 +1,48 @@
+# .NET build & publish outputs
+bin/
+obj/
+Installer/bin/
+Installer/obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+release/
+x64/
+x86/
+*.exe
+*.dll
+*.pdb
+
+# Visual Studio / VS Code / Rider user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# QuestDay user data, backups, secrets & logs (NEVER commit!)
+data.json
+data.json*
+*.bak
+*.backup
+*.corrupt.*
+backups/
+*.dpapi
+*.dpapi.tmp
+secrets.*
+*.db
+*.sqlite
+*.sqlite3
+inbox_feed.json
+*.log
+.env
+.env.*
+avatar.*
+custom_logo.*
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
