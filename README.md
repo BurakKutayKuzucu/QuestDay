@@ -73,10 +73,9 @@ The installer binary is generated at `Installer/bin/Release/net10.0-windows/Ques
 
 Licensed under the [MIT License](LICENSE).
 
-### Contact
 
-For questions, feedback, or collaboration:
-* **Email:** burakkuzucu00@gmail.com
+
+
 
 ---
 
@@ -149,7 +148,5 @@ Derlenen kurulum dosyası `Installer/bin/Release/net10.0-windows/QuestDaySetup.e
 
 Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak sunulmuştur.
 
-### İletişim
 
-Proje, geri bildirim veya iş birliği için ulaşabilirsiniz:
-* **E-posta:** burakkuzucu00@gmail.com
+
